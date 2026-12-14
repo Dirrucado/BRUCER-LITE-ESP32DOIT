@@ -1,0 +1,33 @@
+name: Build BRUCER-LITE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar PlatformIO
+        run: pip install platformio
+
+      - name: Compilar firmware
+        run: pio run -e esp32doit-devkit-v1-headless
+
+      - name: Disponibilizar arquivos BIN
+        uses: actions/upload-artifact@v4
+        with:
+          name: brucer-lite-bin
+          path: |
+            *.bin
+            .pio/build/esp32doit-devkit-v1-headless/*.bin
